@@ -21,6 +21,10 @@ const orderSchema = new mongoose.Schema(
       },
     ],
     totalAmount: { type: Number, required: true },
+    slot: {
+      type: String,
+      required: true,
+    },
     status: {
       type: String,
       enum: ['pending', 'confirmed', 'delivered', 'cancelled'],

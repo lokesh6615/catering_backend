@@ -6,7 +6,7 @@ const menuRoutes = require('./src/modules/menu/menu.routes')
 const catererRoutes = require('./src/modules/caterer/caterer.routes')
 const userRoutes = require('./src/modules/user/user.routes')
 const orderRoutes = require('./src/modules/order/order.routes')
-
+//env config
 dotenv.config()
 connectDB()
 

@@ -1,6 +1,13 @@
 const crypto = require('crypto')
 const User = require('../user/user.model')
+const ProfitSetting = require('../settings/settings.model')
 const { Caterer, CatererMenu, CatererCombo } = require('./caterer.model')
+
+const applyProfitMarkup = (basePrice, percentage) => {
+  const markup = Number(percentage) || 0
+  if (!markup) return basePrice
+  return Number((basePrice * (1 + markup / 100)).toFixed(2))
+}
 
 // Register a new Caterer and create a linked caterer user account
 exports.createCaterer = async (req, res) => {
@@ -9,12 +16,10 @@ exports.createCaterer = async (req, res) => {
 
     const existingCaterer = await Caterer.findOne({ email })
     if (existingCaterer) {
-      return res
-        .status(400)
-        .json({
-          success: false,
-          error: 'Caterer with this email already exists',
-        })
+      return res.status(400).json({
+        success: false,
+        error: 'Caterer with this email already exists',
+      })
     }
 
     let user = await User.findOne({ email })
@@ -175,6 +180,9 @@ exports.deleteCombo = async (req, res) => {
 
 exports.getCatererMenu = async (req, res) => {
   try {
+    const profitSetting = await ProfitSetting.findOne()
+    const profitPercentage = profitSetting?.percentage || 0
+
     const items = await CatererMenu.find({
       caterer: req.params.catererId,
     }).populate({
@@ -189,7 +197,31 @@ exports.getCatererMenu = async (req, res) => {
       populate: { path: 'category', select: 'name' },
     })
 
-    res.status(200).json({ success: true, data: { items, combos } })
+    const itemsWithMarkup = items.map((item) => {
+      const itemObj = item.toObject()
+      itemObj.basePrice = itemObj.price
+      itemObj.displayPrice = applyProfitMarkup(itemObj.price, profitPercentage)
+      return itemObj
+    })
+
+    const combosWithMarkup = combos.map((combo) => {
+      const comboObj = combo.toObject()
+      comboObj.basePrice = comboObj.price
+      comboObj.displayPrice = applyProfitMarkup(
+        comboObj.price,
+        profitPercentage,
+      )
+      return comboObj
+    })
+
+    res.status(200).json({
+      success: true,
+      data: {
+        items: itemsWithMarkup,
+        combos: combosWithMarkup,
+        profitPercentage,
+      },
+    })
   } catch (error) {
     res.status(400).json({ success: false, error: error.message })
   }

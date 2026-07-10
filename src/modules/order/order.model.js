@@ -21,6 +21,7 @@ const orderSchema = new mongoose.Schema(
       },
     ],
     totalAmount: { type: Number, required: true },
+    bookingDate: { type: Date, required: true },
     slot: {
       type: String,
       required: true,

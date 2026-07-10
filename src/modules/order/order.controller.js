@@ -2,12 +2,19 @@ const Order = require('./order.model')
 
 exports.createOrder = async (req, res) => {
   try {
-    const { caterer, items, totalAmount, deliveryAddress, slot } = req.body
+    const { caterer, items, totalAmount, deliveryAddress, slot, bookingDate } =
+      req.body
 
     if (!slot) {
       return res
         .status(400)
         .json({ success: false, error: 'Slot selection is required' })
+    }
+
+    if (!bookingDate) {
+      return res
+        .status(400)
+        .json({ success: false, error: 'Booking date is required' })
     }
 
     const order = await Order.create({
@@ -17,6 +24,7 @@ exports.createOrder = async (req, res) => {
       totalAmount,
       deliveryAddress,
       slot,
+      bookingDate,
     })
 
     res.status(201).json({ success: true, data: order })

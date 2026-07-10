@@ -8,6 +8,10 @@ const catererSchema = new mongoose.Schema(
     phone: { type: String, required: true },
     city: { type: String, required: true },
     address: String,
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+    },
     isVerified: { type: Boolean, default: false },
   },
   { timestamps: true },
@@ -33,7 +37,33 @@ const catererMenuSchema = new mongoose.Schema(
   { timestamps: true },
 )
 
+const catererComboSchema = new mongoose.Schema(
+  {
+    caterer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Caterer',
+      required: true,
+    },
+    name: { type: String, required: true },
+    description: String,
+    price: { type: Number, required: true },
+    items: [
+      {
+        menuItem: {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'MenuItem',
+          required: true,
+        },
+        quantity: { type: Number, default: 1 },
+      },
+    ],
+    isActive: { type: Boolean, default: true },
+  },
+  { timestamps: true },
+)
+
 const Caterer = mongoose.model('Caterer', catererSchema)
 const CatererMenu = mongoose.model('CatererMenu', catererMenuSchema)
+const CatererCombo = mongoose.model('CatererCombo', catererComboSchema)
 
-module.exports = { Caterer, CatererMenu }
+module.exports = { Caterer, CatererMenu, CatererCombo }
